@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="page">#FFFFFF</color>
+    <color name="card">#F2F4F1</color>
+    <color name="status_bar">#FFFFFF</color>
+    <color name="icon_bg">#FFFFFF</color>
+</resources>

@@ -1,0 +1,104 @@
+name: Release
+
+# Пуш тега вида v1.4 запускает тесты, сборку подписанного APK и публикацию GitHub Release.
+# К релизу прикладываются:
+#   zim-gateway-<версия>.apk        — полная версия для Android;
+#   zim-gateway-web-<версия>.zip    — простая JS-версия (viewer/ + tools/zimserve.py) для Termux и ПК.
+#
+# Секреты репозитория (Settings → Secrets and variables → Actions):
+#   KEYSTORE_BASE64    — содержимое android/zim-viewer-release.jks в base64 (base64 -w0 zim-viewer-release.jks)
+#   KEYSTORE_PASSWORD  — пароль хранилища (storePassword из android/keystore.properties)
+#   KEY_ALIAS          — zim-viewer (имя ключа в хранилище; файл хранилища переименован не был)
+#   KEY_PASSWORD       — пароль ключа (keyPassword из android/keystore.properties)
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # v4: Node 24 и учёт удалённого пакета tools; пакеты ставим сами на следующем шаге
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Установить Android SDK 36
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Проверить секреты подписи
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=0
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Не задан секрет $name"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Достать ключ подписи
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > android/zim-viewer-release.jks
+          cat > android/keystore.properties <<EOF
+          storeFile=zim-viewer-release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+      - name: Тесты вьюера (node)
+        run: node tests/zimview.test.js
+
+      - name: Тесты и сборка APK
+        working-directory: android
+        run: |
+          sed -i 's/\r$//' gradlew
+          chmod +x gradlew
+          ./gradlew :app:testReleaseUnitTest :app:assembleRelease
+
+      - name: Собрать релизные файлы
+        run: |
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android/app/build.gradle.kts)
+          echo "Версия: $VERSION"
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/zim-gateway-${VERSION}.apk"
+          python3 tools/make_web_zip.py "dist/zim-gateway-web-${VERSION}.zip"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "dist/zim-gateway-${VERSION}.apk"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Опубликовать релиз
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="$GITHUB_REF_NAME"
+          FILES="dist/zim-gateway-${VERSION}.apk dist/zim-gateway-web-${VERSION}.zip"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber
+          else
+            gh release create "$TAG" $FILES --title "Zim Gateway ${VERSION}" --generate-notes
+          fi

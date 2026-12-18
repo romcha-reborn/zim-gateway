@@ -1,0 +1,21 @@
+# --- секреты подписи: в git не попадают никогда ---
+android/keystore.properties
+*.jks
+*.keystore
+
+# --- сборочные артефакты Android ---
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+*.iml
+.idea/
+
+# --- готовые релизы (прикладываются к GitHub Releases, а не коммитятся) ---
+/dist/
+*.apk
+
+# --- локальное окружение и заметки ---
+.zwork/
+2do.txt

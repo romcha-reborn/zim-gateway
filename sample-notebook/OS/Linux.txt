@@ -1,0 +1,64 @@
+Content-Type: text/x-zim-wiki
+Wiki-Format: zim 0.6
+Creation-Date: Wed, 14 May 2025 11:30:00 +0300
+
+====== Linux ======
+
+===== Структура каталогов =====
+
+|Каталог|Назначение|
+|:--|:--|
+|''/etc''|конфигурация|
+|''/var''|изменяемые данные, логи|
+|''/usr''|программы и библиотеки|
+|''/home''|домашние каталоги|
+|''/tmp''|временные файлы|
+
+===== Службы =====
+
+	Юниты systemd лежат в /etc/systemd/system и /lib/systemd/system.
+
+Полезные команды:
+
+* ''systemctl status ssh''
+* ''journalctl -u ssh -f''
+* ''systemctl daemon-reload''
+
+Файл юнита:
+
+{{{code: lang="ini"
+[Unit]
+Description=My script
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/run.sh
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+}}}
+
+===== Сеть =====
+
+Маршруты и адреса:
+
+{{{code: lang="bash"
+ip a
+ip route
+ss -tulpn
+}}}
+
+Проверка порта:
+
+'''
+nc -zv 127.0.0.1 8080
+curl -I http://localhost:8080
+'''
+
+===== См. также =====
+
+* [[Tasks:Terminal]]
+* [[OS:Windows]] — такой страницы нет, ссылка должна выглядеть «битой»
+
+@linux @sysadmin

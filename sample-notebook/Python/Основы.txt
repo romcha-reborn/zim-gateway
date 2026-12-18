@@ -1,0 +1,51 @@
+Content-Type: text/x-zim-wiki
+Wiki-Format: zim 0.6
+Creation-Date: Thu, 15 May 2025 19:20:00 +0300
+
+====== Основы Python ======
+
+===== Типы =====
+
+* ''int'', ''float'', ''str'', ''bool''
+* ''list'', ''tuple'', ''dict'', ''set''
+
+===== Функции =====
+
+{{{code: lang="python" linenumbers="True"
+def greet(name: str, times: int = 1) -> str:
+    """Возвращает приветствие."""
+    line = f"Привет, {name}!"
+    return "\n".join([line] * times)
+
+
+print(greet("мир", 2))
+}}}
+
+===== Файлы =====
+
+Чтение построчно, с явной кодировкой:
+
+{{{code: lang="python"
+with open("notes.txt", encoding="utf-8") as fh:
+    for line in fh:
+        print(line.rstrip())
+}}}
+
+===== Чек-лист =====
+
+[*] Виртуальное окружение: ''python -m venv .venv''
+[ ] Разобраться с ''pathlib''
+[ ] Попробовать ''dataclasses''
+
+===== Таблица =====
+
+|Структура|Изменяемая|Упорядоченная|
+|:-:|:-:|:-:|
+|list|да|да|
+|tuple|нет|да|
+|dict|да|да|
+|set|да|нет|
+
+См. [[Tasks:Scripting]] про bash и [[X:Мои заметки]].
+
+@python

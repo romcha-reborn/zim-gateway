@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Монохромная иконка для шторки уведомлений: блокнот. Иконка приложения — отдельно (new_icon.png). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M6,2 h12 a2,2 0 0 1 2,2 v16 a2,2 0 0 1 -2,2 h-12 a2,2 0 0 1 -2,-2 v-16 a2,2 0 0 1 2,-2 z M6,4 v16 h1.5 v-16 z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10,7 h7 v1.6 h-7 z M10,11 h5.4 v1.4 h-5.4 z M10,14.5 h6.4 v1.4 h-6.4 z M10,18 h4 v1.4 h-4 z" />
+</vector>

@@ -1,0 +1,11 @@
+[Notebook]
+version=0.4
+name=Моя база знаний
+interwiki=wp?https://ru.wikipedia.org/wiki/
+home=Start
+icon=
+document_root=
+shared=False
+endofline=unix
+disable_trash=False
+profile=
